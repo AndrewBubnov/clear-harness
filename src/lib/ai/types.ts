@@ -5,13 +5,11 @@ export interface ChatMessage {
   content: string;
 }
 
-export type GenerateInput = string | ChatMessage[];
-
 /** A working model — everything a component sees. No agentic mode yet: text only. */
 export interface AiModel {
-  generate(input: GenerateInput): Promise<string>;
+  generate(input: ChatMessage[]): Promise<string>;
   /** Token/chunk streaming (SSE). Optional — generate is enough. */
-  stream?(input: GenerateInput): AsyncGenerator<string, void, unknown>;
+  stream?(input: ChatMessage[]): AsyncGenerator<string, void, unknown>;
 }
 
 /**

@@ -41,10 +41,10 @@ const ai3 = createAi({
   model: 'deepseek-chat',
 });
 
-const text = await ai.generate('Hello!');
+const text = await ai.generate([{ role: 'user', content: 'Hello!' }]);
 
 // Streaming:
-for await (const chunk of ai.stream!('Tell me...')) process.stdout.write(chunk);
+for await (const chunk of ai.stream!([{ role: 'user', content: 'Tell me...' }])) process.stdout.write(chunk);
 ```
 
 With the hook it is even simpler: `const { getModel, connectWithApiKey } = useAi()`.

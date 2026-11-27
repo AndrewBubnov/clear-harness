@@ -1,25 +1,25 @@
 import { useCallback, useState } from "react";
-import type { AiModel, GenerateInput } from "../types";
+import type { AiModel, ChatMessage } from "../types";
 
 export function useChat(getModel: () => Promise<AiModel>) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const call = useCallback(
-    async (input: GenerateInput = [], onSuccess: (arg: string) => void) => {
-      if ((Array.isArray(input) && !input.length) || loading) return;
+    async (input: ChatMessage[], onSuccess: (arg: string) => void) => {
+      if (!input.length || loading) return;
       setLoading(true);
       setError(null);
       try {
-        const m = await getModel();
-        if (m.stream) {
+        const model = await getModel();
+        if (model.stream) {
           let acc = "";
-          for await (const chunk of m.stream(input)) {
+          for await (const chunk of model.stream(input)) {
             acc += chunk;
             onSuccess(acc);
           }
         } else {
-          const response = await m.generate(input);
+          const response = await model.generate(input);
           onSuccess(response);
         }
       } catch (e) {

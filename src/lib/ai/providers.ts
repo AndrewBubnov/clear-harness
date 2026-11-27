@@ -1,18 +1,15 @@
 import type { AuthStrategy } from './auth';
-import type { AiModel, ChatMessage, GenerateInput } from './types';
+import type { AiModel, ChatMessage } from './types';
 
 // ---------- helpers ----------
 
-function toGeminiBody(input: GenerateInput) {
-  const messages: ChatMessage[] =
-    typeof input === 'string' ? [{ role: 'user', content: input }] : input;
-
-  const system = messages
+function toGeminiBody(input: ChatMessage[]) {
+  const system = input
     .filter((m) => m.role === 'system')
     .map((m) => m.content)
     .join('\n');
 
-  const contents = messages
+  const contents = input
     .filter((m) => m.role !== 'system')
     .map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
@@ -25,11 +22,6 @@ function toGeminiBody(input: GenerateInput) {
   };
 }
 
-function toOpenAIMessages(input: GenerateInput): { role: string; content: string }[] {
-  if (typeof input === 'string') return [{ role: 'user', content: input }];
-  return input.map((m) => ({ role: m.role, content: m.content }));
-}
-
 // ---------- 1. Gemini direct (apiKey or google OAuth) ----------
 
 export class GeminiDirectModel implements AiModel {
@@ -38,7 +30,7 @@ export class GeminiDirectModel implements AiModel {
     private model = 'gemini-2.0-flash',
   ) {}
 
-  async generate(input: GenerateInput): Promise<string> {
+  async generate(input: ChatMessage[]): Promise<string> {
     const headers = await this.auth.getHeaders();
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`,
@@ -53,7 +45,7 @@ export class GeminiDirectModel implements AiModel {
     return json.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
   }
 
-  async *stream(input: GenerateInput): AsyncGenerator<string, void, unknown> {
+  async *stream(input: ChatMessage[]): AsyncGenerator<string, void, unknown> {
     const headers = await this.auth.getHeaders();
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:streamGenerateContent?alt=sse`,
@@ -106,13 +98,13 @@ export class OpenAICompatModel implements AiModel {
     return this.auth.getHeaders();
   }
 
-  async generate(input: GenerateInput): Promise<string> {
+  async generate(input: ChatMessage[]): Promise<string> {
     const res = await fetch(`${this.opts.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await this.headers()) },
       body: JSON.stringify({
         model: this.opts.model,
-        messages: toOpenAIMessages(input),
+        messages: input,
       }),
     });
     if (!res.ok) throw new Error(`OpenAI-compat ${res.status}: ${await res.text()}`);
@@ -120,13 +112,13 @@ export class OpenAICompatModel implements AiModel {
     return json.choices?.[0]?.message?.content ?? '';
   }
 
-  async *stream(input: GenerateInput): AsyncGenerator<string, void, unknown> {
+  async *stream(input: ChatMessage[]): AsyncGenerator<string, void, unknown> {
     const res = await fetch(`${this.opts.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await this.headers()) },
       body: JSON.stringify({
         model: this.opts.model,
-        messages: toOpenAIMessages(input),
+        messages: input,
         stream: true,
       }),
     });
@@ -171,10 +163,9 @@ export class AnthropicDirectModel implements AiModel {
     return this.auth.getHeaders();
   }
 
-  async generate(input: GenerateInput): Promise<string> {
-    const messages = toOpenAIMessages(input);
-    const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n');
-    const rest = messages.filter((m) => m.role !== 'system');
+  async generate(input: ChatMessage[]): Promise<string> {
+    const system = input.filter((m) => m.role === 'system').map((m) => m.content).join('\n');
+    const rest = input.filter((m) => m.role !== 'system');
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await this.headers()) },
@@ -216,9 +207,8 @@ export class BackendProxyModel implements AiModel {
     private opts: { provider: string; model: string; proxyUrl: string; apiKey?: string },
   ) {}
 
-  async generate(input: GenerateInput): Promise<string> {
-    const messages: ChatMessage[] =
-      typeof input === 'string' ? [{ role: 'user', content: input }] : input;
+  async generate(input: ChatMessage[]): Promise<string> {
+    const messages: ChatMessage[] = input;
     const res = await fetch(this.opts.proxyUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
