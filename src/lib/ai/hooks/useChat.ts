@@ -5,7 +5,7 @@ export function useChat(getModel: () => Promise<AiModel>) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const ask = useCallback(
+  const call = useCallback(
     async (input: GenerateInput = [], onSuccess: (arg: string) => void) => {
       if ((Array.isArray(input) && !input.length) || loading) return;
       setLoading(true);
@@ -16,8 +16,8 @@ export function useChat(getModel: () => Promise<AiModel>) {
           let acc = "";
           for await (const chunk of m.stream(input)) {
             acc += chunk;
+            onSuccess(acc);
           }
-          onSuccess(acc);
         } else {
           const response = await m.generate(input);
           onSuccess(response);
@@ -31,5 +31,5 @@ export function useChat(getModel: () => Promise<AiModel>) {
     [getModel, loading],
   );
 
-  return { loading, error, ask };
+  return { loading, error, call };
 }

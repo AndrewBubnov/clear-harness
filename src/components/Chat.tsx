@@ -6,17 +6,23 @@ import { ChatMessage } from "../lib/ai/types";
 type Message = ChatMessage & { timestamp: number };
 
 export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
-  const { ask, error, loading } = useChat(ai.getModel);
+  const { call, error, loading } = useChat(ai.getModel);
   const [context, setContext] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const onSuccess = useCallback(
     (content: string) =>
-      setContext((prevState) => [
-        ...prevState,
-        { role: "assistant", content, timestamp: Date.now() },
-      ]),
+      setContext((prevState) => {
+        const current = {
+          role: "assistant" as Message["role"],
+          content,
+          timestamp: Date.now(),
+        };
+        return prevState.at(-1)?.role === "user"
+          ? [...prevState, current]
+          : [...prevState.slice(0, prevState.length - 1), current];
+      }),
     [],
   );
 
@@ -31,7 +37,7 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
       },
     ];
     setContext(newContext);
-    await ask(newContext, onSuccess);
+    await call(newContext, onSuccess);
   };
 
   useEffect(() => {
