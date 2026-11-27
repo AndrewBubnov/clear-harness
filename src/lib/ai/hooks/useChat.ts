@@ -8,24 +8,24 @@ export function useChat(getModel: () => Promise<AiModel>) {
   const [error, setError] = useState<string | null>(null);
 
   const ask = useCallback(
-    async (input: GenerateInput) => {
-      if ((typeof input === "string" && !(input ?? prompt).trim()) || loading)
-        return;
+    async (input: GenerateInput = [], onSuccess: (arg: string) => void) => {
+      if ((Array.isArray(input) && !input.length) || loading) return;
       setLoading(true);
       setError(null);
       setAnswer("");
       try {
         const m = await getModel();
-        console.log(m);
-        // stream if the provider supports it, otherwise plain generate
         if (m.stream) {
           let acc = "";
           for await (const chunk of m.stream(input)) {
             acc += chunk;
             setAnswer(acc);
           }
+          onSuccess(acc);
         } else {
-          setAnswer(await m.generate(input));
+          const response = await m.generate(input);
+          setAnswer(response);
+          onSuccess(response);
         }
       } catch (e) {
         setError(String((e as Error)?.message ?? e));

@@ -1,17 +1,23 @@
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useCallback, useState } from "react";
 import { useModel } from "../lib/ai/hooks/useModel";
 import { useChat } from "../lib/ai/hooks/useChat";
+import { ChatMessage } from "../lib/ai/types";
 
-type Message = {
-  role: "assistant" | "user";
-  timestamp: number;
-  content: string;
-};
+type Message = ChatMessage & { timestamp: number };
 
 export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
   const chat = useChat(ai.getModel);
   const [message, setMessage] = useState<string>("");
   const [context, setContext] = useState<Message[]>([]);
+
+  const onSuccess = useCallback(
+    (content: string) =>
+      setContext((prevState) => [
+        ...prevState,
+        { role: "assistant", content, timestamp: Date.now() },
+      ]),
+    [],
+  );
 
   const onSubmit = async () => {
     const newContext = [
@@ -23,17 +29,9 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
       },
     ];
     setContext(newContext);
-    await chat.ask(newContext);
+    await chat.ask(newContext, onSuccess);
     setMessage("");
   };
-
-  useEffect(() => {
-    if (chat.loading || !chat.answer.trim().length) return;
-    setContext((prevState) => [
-      ...prevState,
-      { role: "assistant", content: chat.answer, timestamp: Date.now() },
-    ]);
-  }, [chat.answer, chat.loading]);
 
   const changeHandler = (e: ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
@@ -68,28 +66,17 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
 
       {chat.error && <p className="ai-error">{chat.error}</p>}
       {ai.error && <p className="ai-error">{ai.error}</p>}
-      {!!context.length && (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 16,
-            marginTop: 20,
-          }}
-        >
-          {context.map((el) => (
-            <div
-              key={el.timestamp}
-              style={{
-                display: "flex",
-                flexDirection: el.role === "user" ? "row-reverse" : "row",
-              }}
-            >
-              {el.content}
+      <div className="context-wrap">
+        {context.map((el) => {
+          if (el.role === "assistant")
+            return <div key={el.timestamp}>{el.content}</div>;
+          return (
+            <div key={el.timestamp} className="user-message-wrap">
+              <div className="user-message">{el.content}</div>
             </div>
-          ))}
-        </div>
-      )}
+          );
+        })}
+      </div>
     </>
   );
 };
