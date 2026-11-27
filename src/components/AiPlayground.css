@@ -1,0 +1,63 @@
+.ai-demo {
+  max-width: 640px;
+  margin: 40px auto;
+  font-family: system-ui, sans-serif;
+  padding: 16px;
+}
+
+.ai-status {
+  color: #888;
+}
+
+.ai-connect {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #333;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.ai-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-row--toolbar {
+  margin: 16px 0;
+  align-items: center;
+}
+
+.ai-input {
+  flex: 1;
+  padding: 8px;
+}
+
+.ai-input--short {
+  flex: none;
+  width: 160px;
+  padding: 4px;
+}
+
+.ai-hint {
+  color: #888;
+}
+
+.ai-hint--block {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.ai-error {
+  color: red;
+}
+
+.disconnect-wrap {
+  display: flex;
+  flex-direction: row-reverse;
+}
+
+.chat-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
