@@ -6,7 +6,9 @@ import { ChatMessage } from "../lib/ai/types";
 type Message = ChatMessage & { timestamp: number };
 
 export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
-  const chat = useChat(ai.getModel);
+  const { ask, prompt, answer, setPrompt, error, loading } = useChat(
+    ai.getModel,
+  );
   const [message, setMessage] = useState<string>("");
   const [context, setContext] = useState<Message[]>([]);
 
@@ -24,18 +26,18 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
       ...context,
       {
         role: "user" as Message["role"],
-        content: chat.prompt,
+        content: prompt,
         timestamp: Date.now(),
       },
     ];
     setContext(newContext);
-    await chat.ask(newContext, onSuccess);
+    await ask(newContext, onSuccess);
     setMessage("");
   };
 
   const changeHandler = (e: ChangeEvent<HTMLInputElement>) => {
     setMessage(e.target.value);
-    chat.setPrompt(e.target.value);
+    setPrompt(e.target.value);
   };
   return (
     <>
@@ -58,13 +60,13 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
             onKeyDown={(e) => e.key === "Enter" && onSubmit()}
             placeholder="Ask something..."
           />
-          <button onClick={onSubmit} disabled={chat.loading}>
-            {chat.loading ? "..." : "Ask"}
+          <button onClick={onSubmit} disabled={loading} className="ask-button">
+            {loading ? <span className="loader" /> : "Ask"}
           </button>
         </div>
       </div>
 
-      {chat.error && <p className="ai-error">{chat.error}</p>}
+      {error && <p className="ai-error">{error}</p>}
       {ai.error && <p className="ai-error">{ai.error}</p>}
       <div className="context-wrap">
         {context.map((el) => {
