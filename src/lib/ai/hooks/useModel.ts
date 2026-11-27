@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { createAi, ProviderKind } from "../AiModule";
+import { createAi, DEFAULT_MODELS, ProviderKind } from "../AiModule";
 import { AiModel, AuthConfig } from "../types";
 
 const LS_KEY = "ai-connect.auth";
@@ -27,7 +27,10 @@ export function useModel(
 ) {
   const [auth, setAuth] = useState<AuthConfig | null>(() => loadAuth());
   const [provider, setProvider] = useState<ProviderKind>(defaultProvider);
-  const [modelName, setModelName] = useState<string | undefined>(defaultModel);
+  // start with the provider's default model visible in the UI
+  const [modelName, setModelName] = useState<string | undefined>(
+    defaultModel ?? DEFAULT_MODELS[defaultProvider],
+  );
 
   const save = (a: AuthConfig | null) => {
     setAuth(a);
@@ -48,6 +51,12 @@ export function useModel(
   }, []);
 
   const disconnect = useCallback(() => save(null), []);
+
+  /** Switch provider and reset the model field to the new provider's default. */
+  const selectProvider = useCallback((next: ProviderKind) => {
+    setProvider(next);
+    setModelName(DEFAULT_MODELS[next]);
+  }, []);
 
   // createAi throws synchronously on a bad provider/auth combination.
   // Deriving BOTH the model and the error during render (no setState here!)
@@ -83,6 +92,7 @@ export function useModel(
     error: creationError,
     provider,
     setProvider,
+    selectProvider,
     modelName,
     setModelName,
     connectWithApiKey,

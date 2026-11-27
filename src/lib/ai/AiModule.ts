@@ -17,7 +17,7 @@ export type ProviderKind =
   | "glm"
   | "nvidia";
 
-/** Default model per provider. */
+/** Default model per provider — also exported for UI (auto-fill the model field). */
 const DEFAULT_MODELS: Record<ProviderKind, string> = {
   gemini: "gemini-2.0-flash",
   "openai-compat": "gpt-4o-mini",
@@ -133,4 +133,5 @@ export function createAi(opts: CreateAiOptions): AiModel {
 // re-exports for convenience: import { createAi, useAi } from './AiModule'
 export { ApiKeyAuth, GoogleOAuthAuth, NoAuth } from "./auth";
 export { KEY_HEADERS } from "./auth";
+export { DEFAULT_MODELS };
 export type { AiModel, AuthConfig } from "./types";

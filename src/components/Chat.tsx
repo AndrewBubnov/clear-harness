@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useModel } from "../lib/ai/hooks/useModel";
-import { useChat } from "../lib/ai/hooks/useChat";
-import { ChatMessage } from "../lib/ai/types";
+import { useModel } from "@/lib/ai/hooks/useModel";
+import { useChat } from "@/lib/ai/hooks/useChat";
+import { ChatMessage } from "@/lib/ai/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Message = ChatMessage & { timestamp: number };
 
@@ -45,56 +47,64 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
   }, [context.length]);
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       {(ai.provider === "glm" || ai.provider === "nvidia") && (
-        <small className="ai-hint ai-hint--block">
+        <p className="text-sm text-muted-foreground">
           {ai.provider} goes through the gateway — run it first:{" "}
-          <code>node server/gateway.mjs</code> (your key is forwarded, env key
-          optional)
-        </small>
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">
+            node server/gateway.mjs
+          </code>{" "}
+          (your key is forwarded, env key optional)
+        </p>
       )}
-      <div className="chat-wrap">
-        <div className="disconnect-wrap">
-          <button onClick={ai.disconnect}>Disconnect</button>
-        </div>
-        <div className="ai-row">
-          <input
-            className="ai-input"
+
+      <div className="flex items-center justify-between">
+        <div className="flex gap-3">
+          <Input
+            className="w-80"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && onSubmit()}
             placeholder="Ask something..."
           />
-          <button onClick={onSubmit} disabled={loading} className="ask-button">
-            {loading ? <span className="loader" /> : "Ask"}
-          </button>
+          <Button onClick={onSubmit} disabled={loading}>
+            {loading ? (
+              <span className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            ) : (
+              "Ask"
+            )}
+          </Button>
         </div>
+        <Button variant="ghost" onClick={ai.disconnect}>
+          Disconnect
+        </Button>
       </div>
 
-      {error && <p className="ai-error">{error}</p>}
-      {ai.error && <p className="ai-error">{ai.error}</p>}
-      <div className="context-wrap">
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      {ai.error && <p className="text-sm text-destructive">{ai.error}</p>}
+
+      <div className="flex flex-col gap-3">
         {context.map((el, index, { length }) => {
-          if (el.role === "assistant")
-            return (
-              <div
-                key={el.timestamp}
-                ref={index === length - 1 ? endRef : undefined}
-              >
-                {el.content}
-              </div>
-            );
+          const isUser = el.role === "user";
           return (
             <div
               key={el.timestamp}
-              className="user-message-wrap"
               ref={index === length - 1 ? endRef : undefined}
+              className={isUser ? "flex justify-end" : "flex"}
             >
-              <div className="user-message">{el.content}</div>
+              <div
+                className={
+                  isUser
+                    ? "max-w-[80%] rounded-xl bg-primary px-3 py-2 text-primary-foreground"
+                    : "max-w-[80%] rounded-xl bg-muted px-3 py-2 whitespace-pre-wrap"
+                }
+              >
+                {el.content}
+              </div>
             </div>
           );
         })}
       </div>
-    </>
+    </div>
   );
 };

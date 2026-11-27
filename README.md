@@ -1,3 +1,5 @@
+[![CI](https://github.com/AndrewBubnov/ai-connect/actions/workflows/ci.yml/badge.svg)](https://github.com/AndrewBubnov/ai-connect/actions/workflows/ci.yml)
+
 # AI Connect — AI module for React
 
 The module encapsulates connection logic and exposes only `AiModel { generate, stream }`.
@@ -9,6 +11,13 @@ No agentic mode yet (no tool-calling).
 npm install
 npm run dev
 ```
+
+## Quality gates
+
+- `npm run lint` — eslint (also runs on every commit via husky pre-commit)
+- `npm test` — vitest (runs on `git push` to master via husky pre-push, and in CI)
+- `npm run format` — prettier
+- CI (`.github/workflows/ci.yml`): lint + tests + build on every push/PR to master
 
 ## Connecting via API key (BYOK)
 
