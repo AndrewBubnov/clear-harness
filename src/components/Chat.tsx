@@ -1,4 +1,4 @@
-import { ChangeEvent, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { useModel } from "../lib/ai/hooks/useModel";
 import { useChat } from "../lib/ai/hooks/useChat";
 import { ChatMessage } from "../lib/ai/types";
@@ -9,7 +9,6 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
   const { ask, prompt, answer, setPrompt, error, loading } = useChat(
     ai.getModel,
   );
-  const [message, setMessage] = useState<string>("");
   const [context, setContext] = useState<Message[]>([]);
 
   const onSuccess = useCallback(
@@ -22,6 +21,7 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
   );
 
   const onSubmit = async () => {
+    setPrompt("");
     const newContext = [
       ...context,
       {
@@ -32,13 +32,8 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
     ];
     setContext(newContext);
     await ask(newContext, onSuccess);
-    setMessage("");
   };
 
-  const changeHandler = (e: ChangeEvent<HTMLInputElement>) => {
-    setMessage(e.target.value);
-    setPrompt(e.target.value);
-  };
   return (
     <>
       {(ai.provider === "glm" || ai.provider === "nvidia") && (
@@ -55,8 +50,8 @@ export const Chat = ({ ai }: { ai: ReturnType<typeof useModel> }) => {
         <div className="ai-row">
           <input
             className="ai-input"
-            value={message}
-            onChange={changeHandler}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && onSubmit()}
             placeholder="Ask something..."
           />
