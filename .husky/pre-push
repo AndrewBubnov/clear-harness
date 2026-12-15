@@ -1,0 +1,9 @@
+# Tests run only when pushing the master branch (as requested).
+# pre-push receives push lines on stdin; branch check is the cheap gate.
+
+branch="$(git rev-parse --abbrev-ref HEAD)"
+
+if [ "$branch" = "master" ]; then
+  echo "pre-push (master): running tests..."
+  npm test || exit 1
+fi
