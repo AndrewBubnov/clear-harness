@@ -20,6 +20,8 @@ types
 
 # Local agent server secrets & data (never commit keys or the vault DB)
 .env
+.env.*
+!.env.example
 server/agent/data/
 
 # Editor directories and files
