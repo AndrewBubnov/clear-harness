@@ -1,9 +1,9 @@
-import { useModel } from "@/lib/ai/hooks/useModel";
-import { ApiKeyConnect } from "./ApiKeyConnect";
-import { Chat } from "./Chat";
+import { useModel } from '@/lib/ai/hooks/useModel';
+import { ApiKeyConnect } from './ApiKeyConnect';
+import { Chat } from './Chat';
 
 export function AiPlayground() {
-  const ai = useModel("gemini");
+  const ai = useModel();
 
   return (
     <div className="mx-auto max-w-2xl p-6">
@@ -12,10 +12,10 @@ export function AiPlayground() {
       </h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">
         Status: <b>{ai.status}</b>
-        {ai.auth ? ` (${ai.provider})` : ""}
+        {ai.auth ? ` (${ai.provider})` : ''}
       </p>
 
-      {ai.status === "disconnected" ? (
+      {ai.status === 'disconnected' ? (
         <ApiKeyConnect ai={ai} />
       ) : (
         <Chat ai={ai} />

@@ -22,7 +22,7 @@ function toGeminiBody(input: ChatMessage[]) {
   };
 }
 
-// ---------- 1. Gemini direct (apiKey or google OAuth) ----------
+// ---------- 1. Gemini direct (apiKey) ----------
 
 export class GeminiDirectModel implements AiModel {
   constructor(

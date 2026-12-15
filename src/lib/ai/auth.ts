@@ -37,18 +37,7 @@ export class ApiKeyAuth implements AuthStrategy {
   }
 }
 
-/**
- * Variant 2: OAuth token of the user (Sign In With Google).
- * One-click sign-in; quota/billing goes to the Cloud project where the Client ID was created.
- */
-export class GoogleOAuthAuth implements AuthStrategy {
-  constructor(private accessToken: string) {}
-  async getHeaders() {
-    return { Authorization: `Bearer ${this.accessToken}` };
-  }
-}
-
-/** Variant 3: no key in the frontend — requests go to your own /api/ai. */
+/** Variant 2: no key in the frontend — requests go to your own /api/ai. */
 export class NoAuth implements AuthStrategy {
   async getHeaders() {
     return {};

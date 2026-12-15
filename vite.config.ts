@@ -16,6 +16,10 @@ export default defineConfig({
     // One same-origin endpoint for every provider — no per-provider workarounds.
     proxy: {
       "/api": "http://localhost:3001",
+      // Local agent server (server/agent, npm run agent) — same-origin for cookies/SSE.
+      // changeOrigin must stay false: the agent API verifies Origin against Host,
+      // and rewriting Host to :3002 would make legitimate dev requests look cross-origin.
+      "/agent-api": { target: "http://localhost:3002", changeOrigin: false },
     },
   },
 });

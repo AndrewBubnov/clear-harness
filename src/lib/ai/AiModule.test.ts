@@ -31,15 +31,6 @@ describe("createAi", () => {
     expect(ai).toBeInstanceOf(BackendProxyModel);
   });
 
-  it("anthropic rejects google auth (no subscription via API)", () => {
-    expect(() =>
-      createAi({
-        provider: "anthropic",
-        auth: { kind: "google", accessToken: "t" },
-      }),
-    ).toThrow(/google/);
-  });
-
   it("glm refuses direct calls with an explanation (no CORS at z.ai)", () => {
     expect(() =>
       createAi({

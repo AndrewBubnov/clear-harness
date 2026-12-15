@@ -15,7 +15,7 @@ function loadAuth(): AuthConfig | null {
 
 /**
  * Hook that encapsulates connection for React:
- * - stores auth (apiKey / google / proxy) in localStorage
+ * - stores auth (apiKey / proxy) in localStorage
  * - exposes a ready model: AiModel | null
  *
  * const { model, status, connectWithApiKey, disconnect } = useAi();
@@ -40,10 +40,6 @@ export function useModel(
 
   const connectWithApiKey = useCallback((apiKey: string) => {
     save({ kind: "apiKey", apiKey: apiKey.trim() });
-  }, []);
-
-  const connectWithGoogle = useCallback((accessToken: string) => {
-    save({ kind: "google", accessToken });
   }, []);
 
   const connectWithGateway = useCallback((apiKey?: string) => {
@@ -96,7 +92,6 @@ export function useModel(
     modelName,
     setModelName,
     connectWithApiKey,
-    connectWithGoogle,
     connectWithGateway,
     disconnect,
   };

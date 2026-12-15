@@ -18,6 +18,10 @@ coverage
 types
 *.tsbuildinfo
 
+# Local agent server secrets & data (never commit keys or the vault DB)
+.env
+server/agent/data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
